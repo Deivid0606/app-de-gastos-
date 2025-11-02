@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Gastos - Gs. y USD</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💰</text></svg>">
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --gray: #95a5a6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+        
+        .form-section, .expenses-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        .currency-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .currency-group select {
+            width: 30%;
+        }
+        
+        .currency-group input {
+            width: 70%;
+        }
+        
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+            overflow-x: auto;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .expense-item {
+            background: white;
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s;
+        }
+        
+        .expense-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .expense-item.personal {
+            border-left-color: var(--primary);
+        }
+        
+        .expense-item.business {
+            border-left-color: var(--secondary);
+        }
+        
+        .expense-details h3 {
+            margin-bottom: 5px;
+        }
+        
+        .expense-amount {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .expense-currency {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        .expense-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .expense-actions button {
+            width: auto;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+        
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .summary-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .summary-card h3 {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+        
+        .summary-card .amount {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        
+        .personal-amount {
+            color: var(--primary);
+        }
+        
+        .business-amount {
+            color: var(--secondary);
+        }
+        
+        .total-amount {
+            color: var(--dark);
+        }
+        
+        .currency-tabs {
+            display: flex;
+            margin-bottom: 15px;
+            background: white;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .currency-tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        
+        .currency-tab.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .currency-tab:not(.active):hover {
+            background-color: #f8f9fa;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .filters select {
+            flex: 1;
+        }
+        
+        .status-message {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+            display: none;
+        }
+        
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: var(--primary);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .exchange-rate {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .exchange-rate h3 {
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        
+        .exchange-inputs {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .exchange-inputs input {
+            flex: 1;
+        }
+        
+        .converted-amount {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .export-section {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .empty-state p {
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>💰 Gestión de Gastos</h1>
+            <p class="subtitle">Controla tus gastos personales y laborales en Guaraníes y Dólares</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="status-message" id="statusMessage"></div>
+        
+        <div class="exchange-rate">
+            <h3>💱 Tipo de Cambio (USD a Gs.)</h3>
+            <div class="exchange-inputs">
+                <input type="number" id="exchangeRate" step="0.01" min="0" placeholder="Tipo de cambio" value="7300">
+                <button id="updateExchangeRate" class="btn-warning">Actualizar</button>
+            </div>
+            <div class="converted-amount" id="convertedAmount">
+                $1.00 = Gs. 7,300
+            </div>
+        </div>
+        
+        <div class="summary-cards">
+            <div class="summary-card">
+                <h3>👤 Gastos Personales</h3>
+                <div class="amount personal-amount" id="personalTotal">Gs. 0</div>
+            </div>
+            <div class="summary-card">
+                <h3>💼 Gastos Laborales</h3>
+                <div class="amount business-amount" id="businessTotal">Gs. 0</div>
+            </div>
+            <div class="summary-card">
+                <h3>📊 Total Gastos</h3>
+                <div class="amount total-amount" id="totalExpenses">Gs. 0</div>
+            </div>
+        </div>
+        
+        <div class="app-container">
+            <div class="form-section">
+                <h2>➕ Agregar Gasto</h2>
+                <form id="expenseForm">
+                    <div class="form-group">
+                        <label for="expenseType">Tipo de Gasto</label>
+                        <select id="expenseType" required>
+                            <option value="">Selecciona un tipo</option>
+                            <option value="personal">👤 Gasto Personal</option>
+                            <option value="business">💼 Gasto Laboral</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="expenseDescription">Descripción</label>
+                        <input type="text" id="expenseDescription" placeholder="Ej. Compra de insumos" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="expenseAmount">Monto</label>
+                        <div class="currency-group">
+                            <select id="expenseCurrency" required>
+                                <option value="PYG">Gs.</option>
+                                <option value="USD">USD</option>
+                            </select>
+                            <input type="number" id="expenseAmount" step="0.01" min="0" placeholder="0.00" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="expenseCategory">Categoría</label>
+                        <select id="expenseCategory" required>
+                            <option value="">Selecciona una categoría</option>
+                            <option value="alimentos">🍎 Alimentos</option>
+                            <option value="transporte">🚗 Transporte</option>
+                            <option value="servicios">⚡ Servicios</option>
+                            <option value="entretenimiento">🎬 Entretenimiento</option>
+                            <option value="salud">🏥 Salud</option>
+                            <option value="insumos">📦 Insumos</option>
+                            <option value="marketing">📢 Marketing</option>
+                            <option value="otros">📁 Otros</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="expenseDate">Fecha</label>
+                        <input type="date" id="expenseDate" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="expenseNotes">Notas (opcional)</label>
+                        <textarea id="expenseNotes" rows="3" placeholder="Información adicional sobre el gasto"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn-secondary">💾 Guardar Gasto</button>
+                </form>
+                
+                <div class="export-section">
+                    <button id="exportData" class="btn-warning">📤 Exportar Datos</button>
+                </div>
+            </div>
+            
+            <div class="expenses-section">
+                <div class="tabs">
+                    <div class="tab active" data-tab="all">📋 Todos los Gastos</div>
+                    <div class="tab" data-tab="personal">👤 Gastos Personales</div>
+                    <div class="tab" data-tab="business">💼 Gastos Laborales</div>
+                </div>
+                
+                <div class="currency-tabs">
+                    <div class="currency-tab active" data-currency="all">💱 Todas las Monedas</div>
+                    <div class="currency-tab" data-currency="PYG">🇵🇾 Solo Guaraníes</div>
+                    <div class="currency-tab" data-currency="USD">🇺🇸 Solo Dólares</div>
+                </div>
+                
+                <div class="filters">
+                    <select id="categoryFilter">
+                        <option value="">📂 Todas las categorías</option>
+                        <option value="alimentos">🍎 Alimentos</option>
+                        <option value="transporte">🚗 Transporte</option>
+                        <option value="servicios">⚡ Servicios</option>
+                        <option value="entretenimiento">🎬 Entretenimiento</option>
+                        <option value="salud">🏥 Salud</option>
+                        <option value="insumos">📦 Insumos</option>
+                        <option value="marketing">📢 Marketing</option>
+                        <option value="otros">📁 Otros</option>
+                    </select>
+                    
+                    <select id="monthFilter">
+                        <option value="">📅 Todos los meses</option>
+                        <option value="0">Enero</option>
+                        <option value="1">Febrero</option>
+                        <option value="2">Marzo</option>
+                        <option value="3">Abril</option>
+                        <option value="4">Mayo</option>
+                        <option value="5">Junio</option>
+                        <option value="6">Julio</option>
+                        <option value="7">Agosto</option>
+                        <option value="8">Septiembre</option>
+                        <option value="9">Octubre</option>
+                        <option value="10">Noviembre</option>
+                        <option value="11">Diciembre</option>
+                    </select>
+                </div>
+                
+                <div class="loading" id="loadingExpenses">
+                    <div class="spinner"></div>
+                    <p>Cargando gastos...</p>
+                </div>
+                
+                <div id="expensesList">
+                    <!-- Los gastos se cargarán aquí dinámicamente -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2023 Gestión de Gastos - Desarrollado para control personal y laboral</p>
+        </div>
+    </div>
+    
+    <script>
+        // Configuración inicial
+        const STORAGE_KEY = 'expenseTrackerData';
+        let exchangeRate = 7300; // Tipo de cambio inicial
+        
+        // Elementos del DOM
+        const expenseForm = document.getElementById('expenseForm');
+        const expensesList = document.getElementById('expensesList');
+        const statusMessage = document.getElementById('statusMessage');
+        const loadingExpenses = document.getElementById('loadingExpenses');
+        const personalTotal = document.getElementById('personalTotal');
+        const businessTotal = document.getElementById('businessTotal');
+        const totalExpenses = document.getElementById('totalExpenses');
+        const exchangeRateInput = document.getElementById('exchangeRate');
+        const updateExchangeRateBtn = document.getElementById('updateExchangeRate');
+        const convertedAmount = document.getElementById('convertedAmount');
+        const exportDataBtn = document.getElementById('exportData');
+        
+        // Variables globales
+        let expenses = [];
+        
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            // Establecer fecha actual como valor predeterminado
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('expenseDate').value = today;
+            
+            // Cargar datos del localStorage
+            loadFromLocalStorage();
+            
+            // Cargar gastos existentes
+            loadExpenses();
+            
+            // Configurar eventos
+            setupEventListeners();
+            
+            // Actualizar visualización del tipo de cambio
+            updateExchangeRateDisplay();
+            
+            showStatus('Aplicación cargada correctamente', 'success');
+        });
+        
+        function setupEventListeners() {
+            // Envío del formulario
+            expenseForm.addEventListener('submit', handleFormSubmit);
+            
+            // Cambio de pestañas
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    filterExpenses();
+                });
+            });
+            
+            // Cambio de pestañas de moneda
+            document.querySelectorAll('.currency-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.currency-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    filterExpenses();
+                });
+            });
+            
+            // Filtros
+            document.getElementById('categoryFilter').addEventListener('change', filterExpenses);
+            document.getElementById('monthFilter').addEventListener('change', filterExpenses);
+            
+            // Actualizar tipo de cambio
+            updateExchangeRateBtn.addEventListener('click', updateExchangeRate);
+            
+            // Enter en el tipo de cambio
+            exchangeRateInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    updateExchangeRate();
+                }
+            });
+            
+            // Exportar datos
+            exportDataBtn.addEventListener('click', exportData);
+        }
+        
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const expenseData = {
+                type: document.getElementById('expenseType').value,
+                description: document.getElementById('expenseDescription').value,
+                amount: parseFloat(document.getElementById('expenseAmount').value),
+                currency: document.getElementById('expenseCurrency').value,
+                category: document.getElementById('expenseCategory').value,
+                date: document.getElementById('expenseDate').value,
+                notes: document.getElementById('expenseNotes').value,
+                timestamp: new Date().toISOString()
+            };
+            
+            // Validación básica
+            if (!expenseData.type || !expenseData.description || !expenseData.amount || !expenseData.category) {
+                showStatus('Por favor completa todos los campos obligatorios', 'error');
+                return;
+            }
+            
+            if (expenseData.amount <= 0) {
+                showStatus('El monto debe ser mayor a cero', 'error');
+                return;
+            }
+            
+            saveExpense(expenseData);
+        }
+        
+        function saveExpense(expenseData) {
+            showStatus('Guardando gasto...', 'success');
+            
+            // Simular delay de guardado
+            setTimeout(() => {
+                // Agregar a la lista local
+                expenses.push(expenseData);
+                
+                // Guardar en localStorage
+                saveToLocalStorage();
+                
+                // Actualizar la interfaz
+                updateExpensesDisplay();
+                updateTotals();
+                
+                // Limpiar formulario
+                expenseForm.reset();
+                
+                // Establecer fecha actual
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('expenseDate').value = today;
+                
+                // Establecer moneda predeterminada
+                document.getElementById('expenseCurrency').value = 'PYG';
+                
+                showStatus('✅ Gasto guardado correctamente', 'success');
+            }, 500);
+        }
+        
+        function loadExpenses() {
+            loadingExpenses.style.display = 'block';
+            expensesList.innerHTML = '';
+            
+            // Simular carga de datos
+            setTimeout(() => {
+                // Si no hay datos en localStorage, usar datos de ejemplo
+                if (expenses.length === 0) {
+                    expenses = [
+                        {
+                            type: 'personal',
+                            description: 'Supermercado semanal',
+                            amount: 185000,
+                            currency: 'PYG',
+                            category: 'alimentos',
+                            date: new Date().toISOString().split('T')[0],
+                            notes: 'Compra para toda la semana',
+                            timestamp: new Date().toISOString()
+                        },
+                        {
+                            type: 'business',
+                            description: 'Material de oficina',
+                            amount: 45.00,
+                            currency: 'USD',
+                            category: 'insumos',
+                            date: new Date(Date.now() - 86400000).toISOString().split('T')[0],
+                            notes: 'Papelería y útiles de oficina',
+                            timestamp: new Date(Date.now() - 86400000).toISOString()
+                        }
+                    ];
+                    
+                    // Guardar datos de ejemplo en localStorage
+                    saveToLocalStorage();
+                }
+                
+                updateExpensesDisplay();
+                updateTotals();
+                loadingExpenses.style.display = 'none';
+            }, 1000);
+        }
+        
+        function updateExpensesDisplay() {
+            filterExpenses();
+        }
+        
+        function filterExpenses() {
+            const activeTab = document.querySelector('.tab.active').dataset.tab;
+            const activeCurrencyTab = document.querySelector('.currency-tab.active').dataset.currency;
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const monthFilter = document.getElementById('monthFilter').value;
+            
+            let filteredExpenses = expenses;
+            
+            // Filtrar por tipo (pestaña activa)
+            if (activeTab !== 'all') {
+                filteredExpenses = filteredExpenses.filter(expense => expense.type === activeTab);
+            }
+            
+            // Filtrar por moneda
+            if (activeCurrencyTab !== 'all') {
+                filteredExpenses = filteredExpenses.filter(expense => expense.currency === activeCurrencyTab);
+            }
+            
+            // Filtrar por categoría
+            if (categoryFilter) {
+                filteredExpenses = filteredExpenses.filter(expense => expense.category === categoryFilter);
+            }
+            
+            // Filtrar por mes
+            if (monthFilter) {
+                filteredExpenses = filteredExpenses.filter(expense => {
+                    const expenseDate = new Date(expense.date);
+                    return expenseDate.getMonth() === parseInt(monthFilter);
+                });
+            }
+            
+            // Ordenar por fecha (más reciente primero)
+            filteredExpenses.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            
+            // Mostrar gastos filtrados
+            displayExpenses(filteredExpenses);
+        }
+        
+        function displayExpenses(expensesToDisplay) {
+            if (expensesToDisplay.length === 0) {
+                expensesList.innerHTML = '<div class="empty-state"><p>📭 No hay gastos que mostrar</p><p>Agrega tu primer gasto usando el formulario</p></div>';
+                return;
+            }
+            
+            expensesList.innerHTML = '';
+            
+            expensesToDisplay.forEach(expense => {
+                const expenseElement = document.createElement('div');
+                expenseElement.className = `expense-item ${expense.type}`;
+                
+                const formattedDate = new Date(expense.date).toLocaleDateString('es-ES', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric'
+                });
+                const typeText = expense.type === 'personal' ? '👤 Personal' : '💼 Laboral';
+                const currencySymbol = expense.currency === 'PYG' ? 'Gs.' : '$';
+                const formattedAmount = expense.currency === 'PYG' 
+                    ? formatCurrency(expense.amount) 
+                    : expense.amount.toFixed(2);
+                
+                // Calcular monto equivalente en la otra moneda
+                let equivalentAmount = '';
+                if (expense.currency === 'PYG') {
+                    const usdEquivalent = expense.amount / exchangeRate;
+                    equivalentAmount = `($${usdEquivalent.toFixed(2)} USD)`;
+                } else {
+                    const pygEquivalent = expense.amount * exchangeRate;
+                    equivalentAmount = `(Gs. ${formatCurrency(pygEquivalent)})`;
+                }
+                
+                const categoryIcon = getCategoryIcon(expense.category);
+                const categoryName = getCategoryName(expense.category);
+                
+                expenseElement.innerHTML = `
+                    <div class="expense-details">
+                        <h3>${expense.description}</h3>
+                        <p><strong>${categoryIcon} Categoría:</strong> ${categoryName}</p>
+                        <p><strong>📅 Fecha:</strong> ${formattedDate}</p>
+                        <p><strong>Tipo:</strong> ${typeText}</p>
+                        ${expense.notes ? `<p><strong>📝 Notas:</strong> ${expense.notes}</p>` : ''}
+                    </div>
+                    <div class="expense-amount">
+                        <div>${currencySymbol} ${formattedAmount}</div>
+                        <div class="expense-currency">${equivalentAmount}</div>
+                    </div>
+                    <div class="expense-actions">
+                        <button class="btn-danger" onclick="deleteExpense('${expense.timestamp}')">🗑️ Eliminar</button>
+                    </div>
+                `;
+                
+                expensesList.appendChild(expenseElement);
+            });
+        }
+        
+        function updateTotals() {
+            let personalSumPYG = 0;
+            let businessSumPYG = 0;
+            let personalSumUSD = 0;
+            let businessSumUSD = 0;
+            
+            expenses.forEach(expense => {
+                if (expense.currency === 'PYG') {
+                    if (expense.type === 'personal') {
+                        personalSumPYG += expense.amount;
+                    } else {
+                        businessSumPYG += expense.amount;
+                    }
+                } else {
+                    if (expense.type === 'personal') {
+                        personalSumUSD += expense.amount;
+                    } else {
+                        businessSumUSD += expense.amount;
+                    }
+                }
+            });
+            
+            // Convertir USD a PYG para el total
+            const personalTotalPYG = personalSumPYG + (personalSumUSD * exchangeRate);
+            const businessTotalPYG = businessSumPYG + (businessSumUSD * exchangeRate);
+            const totalPYG = personalTotalPYG + businessTotalPYG;
+            
+            personalTotal.textContent = `Gs. ${formatCurrency(personalTotalPYG)}`;
+            businessTotal.textContent = `Gs. ${formatCurrency(businessTotalPYG)}`;
+            totalExpenses.textContent = `Gs. ${formatCurrency(totalPYG)}`;
+        }
+        
+        function deleteExpense(timestamp) {
+            if (confirm('¿Estás seguro de que quieres eliminar este gasto?')) {
+                // Eliminar de la lista local
+                expenses = expenses.filter(expense => expense.timestamp !== timestamp);
+                
+                // Guardar en localStorage
+                saveToLocalStorage();
+                
+                // Actualizar la interfaz
+                updateExpensesDisplay();
+                updateTotals();
+                
+                showStatus('✅ Gasto eliminado correctamente', 'success');
+            }
+        }
+        
+        function getCategoryName(category) {
+            const categories = {
+                'alimentos': 'Alimentos',
+                'transporte': 'Transporte',
+                'servicios': 'Servicios',
+                'entretenimiento': 'Entretenimiento',
+                'salud': 'Salud',
+                'insumos': 'Insumos',
+                'marketing': 'Marketing',
+                'otros': 'Otros'
+            };
+            
+            return categories[category] || category;
+        }
+        
+        function getCategoryIcon(category) {
+            const icons = {
+                'alimentos': '🍎',
+                'transporte': '🚗',
+                'servicios': '⚡',
+                'entretenimiento': '🎬',
+                'salud': '🏥',
+                'insumos': '📦',
+                'marketing': '📢',
+                'otros': '📁'
+            };
+            
+            return icons[category] || '📁';
+        }
+        
+        function formatCurrency(amount) {
+            return Math.round(amount).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+        
+        function updateExchangeRate() {
+            const newRate = parseFloat(exchangeRateInput.value);
+            if (newRate && newRate > 0) {
+                exchangeRate = newRate;
+                updateExchangeRateDisplay();
+                updateTotals();
+                updateExpensesDisplay();
+                saveToLocalStorage();
+                showStatus('✅ Tipo de cambio actualizado correctamente', 'success');
+            } else {
+                showStatus('❌ Por favor ingresa un tipo de cambio válido', 'error');
+            }
+        }
+        
+        function updateExchangeRateDisplay() {
+            convertedAmount.textContent = `$1.00 = Gs. ${formatCurrency(exchangeRate)}`;
+        }
+        
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message ${type}`;
+            statusMessage.style.display = 'block';
+            
+            setTimeout(() => {
+                statusMessage.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Función para exportar datos
+        function exportData() {
+            const dataStr = JSON.stringify({
+                expenses: expenses,
+                exchangeRate: exchangeRate,
+                exportDate: new Date().toISOString()
+            }, null, 2);
+            
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `gastos-backup-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showStatus('✅ Datos exportados correctamente', 'success');
+        }
+        
+        // Funciones para localStorage
+        function saveToLocalStorage() {
+            const data = {
+                expenses: expenses,
+                exchangeRate: exchangeRate
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+        
+        function loadFromLocalStorage() {
+            const storedData = localStorage.getItem(STORAGE_KEY);
+            if (storedData) {
+                try {
+                    const data = JSON.parse(storedData);
+                    expenses = data.expenses || [];
+                    exchangeRate = data.exchangeRate || 7300;
+                    exchangeRateInput.value = exchangeRate;
+                } catch (e) {
+                    console.error('Error al cargar datos del localStorage:', e);
+                    expenses = [];
+                    exchangeRate = 7300;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
